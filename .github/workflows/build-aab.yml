@@ -19,5 +19,5 @@ jobs:
       - run: npx cap add android
       - run: npx cap sync android
       - working-directory: android
-        run: ./gradlew bundleRelease
+        run: ./gradlew bundleRelease 
         
