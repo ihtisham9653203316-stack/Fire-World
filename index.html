@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fire World</title>
+<meta name="claude:search" content="Fire World: a 3D battle royale where you face 100 computer players alone. Parachute in, pick guns, choose from a large wardrobe, and be the last one standing.">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#8ecdf5;font:600 15px system-ui,sans-serif;touch-action:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:env(safe-area-inset-top,0px);left:0;padding:8px;background:rgba(0,0,0,.6);color:#fff}
+#map{position:fixed;top:env(safe-area-inset-top,0px);right:0;width:200px;height:80px;background:rgba(255,255,255,.8)}
+button,select{font:inherit;border:0;border-radius:10px;background:#fff;color:#111;padding:8px}
+.k{position:fixed;width:66px;height:66px;border-radius:50%;opacity:.85;touch-action:none;font-size:22px}
+#M{right:120px;bottom:110px}#dot{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-11px;border-radius:50%;border:2px solid #fff;pointer-events:none;display:none}#dot.on{border-color:#f00;background:radial-gradient(#f00 35%,transparent 40%)}
+#hs{position:fixed;top:22%;width:100%;text-align:center;font-size:28px;color:#ffdd00;text-shadow:0 2px 4px #000;pointer-events:none}
+#F,#J,#C,#M{transform:scale(var(--s,1));font-size:15px}#F{right:30px;bottom:60px;background:#ff5a36}#J{right:110px;bottom:20px}#C{right:20px;bottom:150px}
+#joy{position:fixed;left:30px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid #fff;touch-action:none;transform:scale(var(--s,1))}
+#joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff;pointer-events:none}
+input{font:inherit;width:100px;user-select:text}#menu{width:min(480px,94%)!important}#menu h2,#menu p{margin:2px}#menu label{display:inline-flex!important;width:46%;margin:3px 1%!important}#menu label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+#menu{position:fixed;inset:0;margin:auto;width:min(300px,90%);height:max-content;max-height:92%;overflow:auto;box-sizing:border-box;touch-action:pan-x pan-y;padding:12px;border-radius:12px;background:#10251b;color:#fff;text-align:center}
+#rot{position:fixed;inset:0;z-index:5;background:#10251b;color:#fff;display:none;place-content:center;text-align:center}
+@media(orientation:portrait){#rot:not([hidden]){display:grid}}
+#O{position:fixed;left:45%;bottom:16px;display:none;background:#ffd21f}
+#S,#H{transform:scale(var(--s,1));font-size:13px;right:200px;bottom:30px}#H{bottom:112px}
+#R,#V{position:fixed;display:none;bottom:96px;left:54%;background:#8be08b}#V{left:32%;background:#7fd4ff}
+#bar{position:fixed;left:35%;width:30%;bottom:62px;height:18px;background:#0009;border-radius:9px;overflow:hidden;color:#fff;font-size:12px;text-align:center}#bar i{position:absolute;left:0;top:0;bottom:0;background:#2fbf4a}#bar b{position:relative}
+#shop{position:fixed;top:30%;left:30%;width:40%;background:#10251b;padding:8px;border-radius:10px;display:grid;gap:6px}#shop[hidden]{display:none}
+#done{position:fixed;display:none;top:8px;left:45%;z-index:9;background:#ffd21f}
+.k svg,#O svg,#R svg,#V svg,#slots svg{width:65%;height:65%;pointer-events:none;vertical-align:middle}
+.k b{position:absolute;right:2px;bottom:2px;background:#111;color:#fff;border-radius:8px;padding:0 4px;font-size:11px}
+#O,#R,#V{width:52px;height:52px;padding:4px}
+#P{right:92px;bottom:200px}#B{right:30px;bottom:130px;width:84px;height:84px;background:#ff9933;display:none}
+#slots{position:fixed;left:32%;bottom:4px;display:flex;gap:4px}#slots button{width:62px;height:40px;padding:2px;background:#000a}#slots button.on{outline:3px solid #ffd21f}#slots svg{width:100%;height:100%}
+#ep{position:fixed;left:35%;width:30%;bottom:82px;height:12px;background:#0009;border-radius:6px;overflow:hidden;color:#fff;font-size:10px;line-height:12px;text-align:center}#ep i{position:absolute;left:0;top:0;bottom:0;background:#e0a800}#ep b{position:relative}
+#bar{bottom:62px}#O,#R,#V{bottom:104px}
+#scope{position:fixed;inset:0;display:none;pointer-events:none;background:linear-gradient(#000,#000) center/2px 100% no-repeat,linear-gradient(#000,#000) center/100% 2px no-repeat,radial-gradient(circle,transparent 36vmin,#000 36.5vmin)}
+#dot.sight{width:90px;height:90px;margin:-47px;border:3px solid #111;background:radial-gradient(#f00 3px,transparent 4px)}
+#slots button{width:74px;height:50px;color:#fff;font-size:10px}#slots svg{height:28px}
+#G{position:fixed;display:none;left:44%;bottom:154px;background:#000c;color:#fff;font-size:12px;min-width:90px}#G svg{width:70px;height:32px;pointer-events:none}
+#N{left:58px;bottom:170px;transform:scale(var(--s,1))}#N.on{background:#ffd21f}
+#crate{position:fixed;top:12%;left:37%;width:26%;background:#000c;padding:6px;border-radius:10px;display:grid;gap:4px}#crate[hidden]{display:none}#crate button{background:#333;color:#fff;font-size:12px;padding:3px}#crate svg{width:54px;height:22px;vertical-align:middle;pointer-events:none}
+#Y{right:200px;bottom:196px;display:none}
+#menu{inset:0!important;margin:0!important;width:auto!important;height:auto!important;max-height:none!important;padding:0!important;background:none!important;overflow:visible!important;pointer-events:none}#menu>*{pointer-events:auto}
+#top{position:absolute;left:12px;top:8px;max-width:38%;text-align:left;text-shadow:0 1px 4px #000}
+#menu #ml{position:absolute;left:12px;bottom:12px;width:auto!important;gap:8px;background:#10251bd9;padding:8px;border-radius:10px}
+#cz{position:absolute;left:12px;bottom:72px}
+#go{position:absolute;right:16px;bottom:12px;background:#ffb300;font-size:24px;padding:12px 36px}
+#panel{position:absolute;right:8px;top:8px;bottom:80px;width:250px;overflow:auto;touch-action:pan-x pan-y;background:#10251be6;border-radius:12px;padding:8px}#panel[hidden]{display:none}
+#menu #panel label{display:flex!important;width:auto!important;margin:4px 0!important}
+body.lobby :is(.k,#joy,#slots,#bar,#ep,#hud,#map,#O,#R,#V,#G,#crate,#shop,#dot,#hs,#scope){display:none!important}
+#win{position:fixed;top:30%;width:100%;text-align:center;font-size:56px;color:#ffd21f;text-shadow:0 3px 8px #000;pointer-events:none;z-index:3}#win[hidden]{display:none}
+#panel select{width:150px}
+#hud{font-size:18px}#map.big{width:100%!important;height:100%!important;z-index:8}
+#menu #panel label.h{display:none!important}#wb{position:absolute;left:12px;bottom:128px}
+#wd{position:absolute;right:8px;top:8px;bottom:76px;width:64%;background:#10251bee;border-radius:12px;padding:6px;overflow:auto;touch-action:pan-x pan-y}#wd[hidden]{display:none}
+#tabs{display:flex;flex-wrap:wrap;gap:3px}#tabs button{padding:4px 7px}#tabs .on{background:#ffd21f}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}#grid button{padding:2px;background:#3c7590}#grid img{width:100%;display:block}
+</style></head><body>
+<div id="hud"></div><canvas id="map" width="1200" height="480"></canvas>
+<div id="joy"><i></i></div><button class="k" id="F">Fire</button><button class="k" id="J">Jump</button><button class="k" id="C">Crouch</button>
+<button class="k" id="M">Aim</button><button class="k" id="P"></button><button class="k" id="B"></button><div id="slots"></div><div id="ep"><i></i><b></b></div><div id="scope"></div><button id="G"></button><button class="k" id="N"></button><button class="k" id="Y">🚁</button><button id="O">Door</button><button class="k" id="S">Shield</button><button class="k" id="H">Medkit</button><button id="R">Revive</button><button id="V">Shop</button><div id="bar"><i></i><b></b></div><div id="shop" hidden></div><div id="crate" hidden></div><button id="done">✔</button><div id="dot"></div><div id="hs"></div><div id="win" hidden>🏆 VICTORY!</div><div id="menu"><div id="top"><h2>Fire World</h2><p id="msg">Pick a mode, then press START.</p></div>
+<label id="ml">Mode<select id="mode"><option value="br">Solo vs 100 (Ranked)</option><option value="sq">Solo vs Squad 1v4 (Ranked)</option><option value="solo">1v1</option><option value="tdm">Deathmatch 1v4</option><option value="tr">Training</option><option value="world">Explore the World</option></select></label>
+<div id="panel" hidden><label>Name<input id="nm" maxlength="12" value="Veer"></label>
+<label>Bundle<select id="bundle"></select></label>
+<label>Shirt<select id="shirt"></select></label>
+<label>Pants<select id="pant"></select></label>
+<label>Shorts<select id="short"></select></label>
+<label>Shoes<select id="shoe"></select></label>
+<label>Hair<select id="hair"></select></label>
+<label>Mask<select id="mask"></select></label>
+<label>Skin<input type="color" id="skin" value="#b9784f"></label>
+<label>Bag<input type="color" id="bag" value="#3b3b2c"></label>
+<label>Fist skin<input type="color" id="fist" value="#ffb300"></label>
+<label>Gun 1<select id="g1"></select></label>
+<label>Gun 2<select id="g2"></select></label>
+<label>Gun 3<select id="g3"></select></label>
+<label>Button size<input type="range" id="sz" min="0.8" max="1.3" step="0.1" value="1"></label>
+<button id="ed">Arrange buttons</button></div>
+<div id="wd" hidden><div id="tabs"></div><div id="grid"></div></div><button id="wb">👗 Outfits</button><button id="cz">👕 Wardrobe</button><button id="go">▶ START</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=Math.random;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#8ecdf5');
+const cam=new THREE.PerspectiveCamera(65,1,.1,900),ren=new THREE.WebGLRenderer({antialias:true});document.body.prepend(ren.domElement);
+let rot=false,W0,H0;
+const size=()=>{rot=innerHeight>innerWidth;W0=rot?innerHeight:innerWidth;H0=rot?innerWidth:innerHeight;
+ Object.assign(document.body.style,{position:'fixed',width:W0+'px',height:H0+'px',left:rot?innerWidth+'px':'0',top:'0',transformOrigin:'0 0',transform:rot?'rotate(90deg)':'none'});
+ ren.setSize(W0,H0);cam.aspect=W0/H0;cam.updateProjectionMatrix()};onresize=size;size();
+scene.add(new THREE.HemisphereLight('#dceeff','#4a5a30',.75));
+scene.fog=new THREE.Fog('#b9def5',90,330);ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;
+const sun=new THREE.DirectionalLight('#ffe9bd',.8);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35});scene.add(sun,sun.target);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function add(p,geo,c,x,y,z){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const cube=(w,h,d)=>new THREE.BoxGeometry(w,h,d),ball=r=>new THREE.SphereGeometry(r,14,10),tube=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,10);
+// rough game map [lon, lat]
+const IN=[[74,37],[78,35.5],[79,32],[81,30],[88,27],[92,28],[97,28],[94,24],[92,22],[89,22],[87,21],[80,15],[80,11],[77.5,8],[75,12],[73,18],[72,21],[68,23.5],[71,25],[70,28],[74,31],[74,34],[72.5,36]].map(([a,b])=>[(a-82)*13,(22-b)*13]);
+const LL=([a,b])=>[(a-82)*13,(22-b)*13],P_=t=>t.split(' ').map(q=>LL(q.split(',').map(Number)));
+const LAND=[
+'66,25 68,23.5 73,25 81,30 90,28 94,24 94,17 98,8 104,1 105,9 109,12 106,20 117,23 122,30 118,38 122,40 127,34.5 129,37 131,43 141,53 160,60 179,66 179,70 140,73 100,76 70,73 40,68 25,71 5,62 8,54 -5,48 -9,43 -9,37 -5,36 3,43 10,44 16,38 18,40 13,45 20,40 23,36 27,40 36,36 35,31 34,28 43,13 52,16 60,22 56,26 50,30 57,25.5',
+'-17,15 -17,21 -6,36 10,37 19,30 32,31 43,12 51,12 40,-3 40,-16 33,-26 27,-34 18,-34 12,-17 9,4 -8,4',
+'-168,66 -140,70 -95,72 -80,70 -60,52 -66,45 -75,35 -80,25 -83,30 -97,26 -97,18 -87,21 -83,10 -79,8 -105,20 -115,30 -124,40 -124,48 -150,60 -165,55',
+'-79,8 -60,10 -35,-6 -40,-22 -58,-35 -68,-55 -75,-45 -71,-18 -81,-5',
+'114,-22 130,-12 137,-16 142,-11 153,-28 150,-37 140,-38 130,-32 115,-34',
+'-55,60 -20,70 -20,80 -60,80 -55,70','-5,50 1,51 -2,58 -6,57','130,31 141,36 145,44 140,42 136,35 130,34','95,5 106,-6 115,-8 102,0'].map(P_).concat([IN]);
+const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
+const inside=(x,z)=>LAND.some(P=>inPoly(P,x,z));
+add(scene,cube(10000,1,5000),'#2f7fb5',-980,-1.2,160);
+LAND.forEach((P,i)=>{const m=add(scene,new THREE.ShapeGeometry(new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)))),P===IN?'#86bd52':['#6da34d','#c2a85a','#6f9e58','#4f9a45','#c58f4e','#e8eef2'][i]||'#6da34d',0,P===IN?.12:i*.004,0);m.rotation.x=-Math.PI/2});
+IN.forEach(([x,z],i)=>{const[a,b]=IN[(i+1)%IN.length],n=Math.hypot(a-x,b-z),w=add(scene,cube(.6,2,n),'#8b8f94',(x+a)/2,1,(z+b)/2);w.rotation.y=Math.atan2(a-x,b-z);add(scene,tube(.2,.2,7),'#ddd',x,3.5,z);['#ff9933','#fff','#138808'].forEach((c,k)=>add(scene,cube(3,.7,.1),c,x+1.5,6.6-k*.7,z))});
+const walls=[],boxes=[],tmp=new THREE.Vector3(),ray=new THREE.Ray(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const foot=[],doors=[];
+const blocked=(x,z)=>foot.some(([a,b,h])=>Math.abs(x-a)<h&&Math.abs(z-b)<h);
+function push(q){for(const[a,b,hx,hz,d]of walls){if(d&&d.open)continue;const dx=q.x-a,dz=q.z-b,ox=hx-Math.abs(dx),oz=hz-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)q.x+=Math.sign(dx||1)*ox;else q.z+=Math.sign(dz||1)*oz}}}
+const wallDist=()=>boxes.reduce((m,b)=>!(b.door&&b.door.open)&&ray.intersectBox(b,tmp)?Math.min(m,ray.origin.distanceTo(tmp)):m,1e9);
+function sees(a,b){const from=V(a.x,1.5,a.z),to=V(b.x,1.5,b.z);ray.set(from,to.clone().sub(from).normalize());return wallDist()>from.distanceTo(to)}
+const spot=()=>{let x,z;do{x=R()*360-180;z=R()*360-187}while(!inPoly(IN,x,z)||blocked(x,z));return[x,z]};
+function wall(x,z,w,d,c,door){add(door?door.g:scene,cube(w,4,d),c,door?w/2:x,2,door?0:z);walls.push([x,z,w/2+.4,d/2+.4,door]);const b=new THREE.Box3(V(x-w/2,0,z-d/2),V(x+w/2,4,z+d/2));b.door=door;boxes.push(b)}
+for(let i=0;i<240;i++){const[x,z]=spot();if(i<55){if(Math.hypot(x,z)<14)continue;foot.push([x,z,4]);const c=['#e8b4a0','#f2d27a','#cfd8dc'][i%3];
+ wall(x,z+3,6,.3,c);wall(x-3,z,.3,6,c);wall(x+3,z,.3,6,c);wall(x-1.95,z-3,2.1,.3,c);wall(x+1.95,z-3,2.1,.3,c);
+ const g=new THREE.Group(),door={g,x,z:z-3,open:false};g.position.set(x-.9,0,z-3);scene.add(g);doors.push(door);wall(x,z-3,1.8,.2,'#5a3a22',door);
+ add(scene,new THREE.ConeGeometry(5,2.5,4),'#8a3b2a',x,5.2,z).rotation.y=Math.PI/4;boxes.push(new THREE.Box3(V(x-3,4,z-3),V(x+3,5,z+3)))}
+ else{foot.push([x,z,.8]);walls.push([x,z,.8,.8]);add(scene,tube(.3,.4,3),'#6b4423',x,1.5,z);add(scene,ball(1.8),'#2f7d32',x,4,z)}}
+const plane=new THREE.Group();add(plane,tube(1.6,1.6,14),'#eee',0,0,0).rotation.z=Math.PI/2;add(plane,cube(3,.3,16),'#bbb',0,0,0);add(plane,cube(2,3,.3),'#ff9933',-6,2,0);scene.add(plane);
+let mode='br',inPlane=false,my=0,their=0,near_door=null;
+const rk=()=>{try{return+localStorage.getItem('fw-rank-'+mode)||0}catch(e){return 0}};
+const tier=n=>n<100?'Bronze':n<250?'Silver':n<500?'Gold':'Diamond';
+const BG=[tube(.45,.32,1),ball(.32),tube(.18,.13,1),cube(.14,.18,1.1),new THREE.SphereGeometry(3,10,6,0,7,0,1.4)],MC={},BM=c=>MC[c]||(MC[c]=mat(c));
+function botModel(c){const g=new THREE.Group(),m=(i,col,x,y)=>{const o=new THREE.Mesh(BG[i],BM(col));o.position.set(x,y,0);g.add(o)};
+ m(0,c,0,1.45);m(1,'#b9784f',0,2.3);m(2,'#26324f',-.2,.5);m(2,'#26324f',.2,.5);
+ g.hand=new THREE.Group();g.hand.position.set(-.35,1.35,.65);g.add(g.hand);g.rotation.order='YXZ';scene.add(g);return g}
+function bot(team,x,z,n,c='#b3261e'){const g=botModel(c);g.position.set(x,0,z);push(g.position);const list=Object.keys(SH).filter(k=>k!=='Fist'),w=list[Math.random()*list.length|0];g.hand.add(new THREE.Mesh(BG[3],BM(SH[w][0])));bots.push({n,g,team,hp:200,cool:2,down:0,w})}
+function respawn(team){bot(team,R()*40-20,mode==='tr'?-12-R()*30:team?-35:14,team?'Enemy':'Mate')}
+const CN='Red,Orange,Gold,Green,Teal,Blue,Purple,Pink,White,Black'.split(','),CH=['#d62828','#f77f00','#e9b824','#2a9d4a','#118a8a','#1d4ed8','#7b2cbf','#e75480','#eeeeee','#222222'];
+const CAT={shirt:'Tee,Baggy Tee,Hoodie,Jacket,Tank,Striped,Jersey,Long Coat,Vest,Hip Hop',pant:'Slim,Baggy,Cargo,Jogger,Ripped,Side Stripe,Flared,Two Tone,Knee Pad,Old School',short:'Plain,Baggy,Cargo,Sport,Striped,Denim,Boxer,Long,Patch,Hem',shoe:'Sneaker,High Top,Boot,Chunky,Slipper,Runner,Sole,Platform,Combat,Neon',hair:'Short,Spiky,Mohawk,Afro,Long,Ponytail,Bun,Flat Top,Cap,Beanie',mask:'Cloth,Half,Shades,Goggles,Ninja,Full,Visor,Horns,War Paint,Tiger'};
+const PRE=[['Hip Hop King',[96,19,-1,38,86,29],'#ffd700','chain belt'],['Red Raider',[70,29,-1,89,10,40],'#d62828','cape pads visor'],['Blue Phantom',[35,39,-1,95,99,65],'#1d4ed8','armor pads visor'],['Green Viper',[23,33,-1,83,93,43],'#39d353','spikes visor belt'],['Gold Emperor',[72,12,-1,22,12,-1],'#b3001b','crown cape chain'],['Astro Walker',[38,18,-1,28,8,-1],'#d9e2ec','dome armor pads'],['Iron Knight',[29,29,-1,89,9,59],'#9aa0a6','armor pads sword'],['Night Samurai',[79,99,-1,89,69,49],'#c1121f','sword pads belt'],['Tiger Bhai',[51,29,-1,29,11,91],'#f77f00','belt pads'],['Moon Ninja',[29,39,-1,89,99,49],'#7b2cbf','sword cape'],['Old School',[13,95,-1,18,39,-1],'#222222','chain'],['Angel Star',[48,68,-1,98,46,-1],'#ffffff','wings crown']];
+function person(){const g=new THREE.Group(),skin=$('skin').value,val=k=>+$(k).value,c=n=>CH[n%10],A=(geo,col,x,y,z,p=g)=>add(p,geo,col,x,y,z),B=(w,h,d,col,x,y,z,p)=>A(cube(w,h,d),col,x,y,z,p),S=(r,col,x,y,z,p)=>A(ball(r),col,x,y,z,p),T=(a,b,h,col,x,y,z,p)=>A(tube(a,b,h),col,x,y,z,p),K=(r,h,col,x,y,z)=>A(new THREE.ConeGeometry(r,h,6),col,x,y,z);
+ T(.11,.13,.22,skin,0,2.05,0);S(.29,skin,0,2.32,0).scale.y=1.12;for(const x of[-.11,.11])S(.035,'#111',x,2.36,.28);S(.05,skin,0,2.27,.29);
+ const n=val('shirt'),s=n/10|0,col=c(n),w=[1,2,9].includes(s)?1.25:1;
+ T(.45*w,.32*w,1,col,0,1.45,0).scale.z=.65;S(.3,col,0,1.85,0).scale.set(1.7*w,.5,.9);
+ if(s===2)S(.24,col,0,2.05,-.25);if(s===3)B(.12,.9,.05,'#eee',0,1.45,.28);if(s===5)for(const y of[1.3,1.65])T(.45,.43,.12,'#fff',0,y,0).scale.z=.68;
+ if(s===6)B(.3,.35,.05,'#fff',0,1.55,.29);if(s===7)T(.35,.5,.8,col,0,.75,0).scale.z=.65;if(s===8)B(.22,.9,.05,'#111',0,1.45,.28);if(s===9)A(new THREE.TorusGeometry(.2,.03,6,20),'#ffd700',0,1.75,.34);
+ for(const x of[-.55,.55]){const a=new THREE.Group();a.position.set(x*w,1.85,0);a.rotation.x=-.5;g.add(a);T(.14*w,.12*w,.4,s===4||s===8?skin:col,0,-.2,0,a);T(.11,.09,.4,[2,3,7,9].includes(s)?col:skin,0,-.6,0,a);S(.1,skin,0,-.84,0,a)}
+ const P=val('pant'),Q=val('short'),F=val('shoe');
+ g.legs=[-.18,.18].map(x=>{const j=new THREE.Group(),d=Math.sign(x);j.position.set(x,1,0);g.add(j);
+  if(Q>=0){const t=Q/10|0,len=t===6?.28:t===7?.7:.48,r=t===1?.26:.2;T(.11,.09,.9,skin,0,-.45,0,j);T(r,r*.9,len,c(Q),0,-len/2,0,j);
+   if(t===2||t===8)B(.1,.16,.12,'#444',d*r,-.25,0,j);if(t===3||t===4)B(.05,len,.05,'#fff',d*r,-len/2,0,j);if(t===5||t===9)T(r,r,.08,t===5?'#9bbcd8':'#fff',0,-len,0,j)}
+  else{const t=P/10|0,pc=c(P),[a,b]=[[.15,.12],[.25,.22],[.19,.14],[.22,.1],[.19,.12],[.19,.12],[.14,.28],[.19,.12],[.19,.12],[.28,.27]][t];T(a,b,.95,pc,0,-.47,0,j);
+   if(t===2)B(.12,.2,.14,pc,d*a,-.5,0,j);if(t===4)B(.14,.08,.06,skin,0,-.5,a*.8,j);if(t===5)B(.04,.9,.06,'#fff',d*.18,-.47,0,j);if(t===7)T(b*1.3,b*1.1,.45,'#eee',0,-.72,0,j);if(t===8)B(.2,.16,.1,'#111',0,-.5,a*.8,j)}
+  const f=F/10|0;S(f===3?.22:.17,c(F),0,-.94,.1,j).scale.set(1,f===4?.4:.7,f===5?1.9:1.6);
+  if(f===1||f===2||f===8)T(.15,.15,f===1?.15:.32,c(F),0,f===1?-.85:-.77,0,j);if(f===6||f===7||f===9)B(.34,f===7?.16:.07,.55,f===9?'#39ff14':'#fff',0,-1.02,.1,j);return j});
+ const H=val('hair'),h=H/10|0,hc=c(H);
+ if(h<8)S(.31,hc,0,2.47,-.05).scale.y=.7;if(h===1)for(const x of[-.18,0,.18])K(.1,.3,hc,x,2.75,0);if(h===2)B(.1,.22,.5,hc,0,2.72,-.03);if(h===3)S(.44,hc,0,2.57,-.16);if(h===4)B(.55,.6,.2,hc,0,2.2,-.25);
+ if(h===5)T(.1,.04,.55,hc,0,2.25,-.38);if(h===6)S(.16,hc,0,2.78,-.05);if(h===7)T(.27,.29,.3,hc,0,2.65,0);if(h===8){S(.32,hc,0,2.5,0).scale.y=.65;B(.4,.05,.3,hc,0,2.5,.35)}if(h===9)S(.32,hc,0,2.
