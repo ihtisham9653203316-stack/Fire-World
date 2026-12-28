@@ -1,0 +1,63 @@
+{
+  "name": "fire-world",
+  "version": "1.0.0",
+  "description": "Fire World Android Ionic Capacitor app",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+
+  return (
+    <div className="w-full space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold font-heading text-slate-900 dark:text-white">
+            Inventory & Unit Tracking
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Real-time livestock headcounts, carcass weights, and SKU-level beef production metrics.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Input.Search
+            placeholder="Search SKUs or lot IDs..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-64"
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleViewMode}
+            icon={<Layers className="w-4 h-4" />}
+          >
+            {viewMode === 'table' ? 'Card Grid' : 'Compact Table'}
+          </Button>
+          <Button
+            variant="solid"
+            size="sm"
+            icon={<PlusCircle className="w-4 h-4" />}
+            onClick={() => setActiveModal('transfer')}
+          >
+            Record Harvest Transfer
+          </Button>
+        </div>
+      </div>
+
+      {viewMode === 'grid' ? renderCardGrid() : renderTable()}
+
+      <RecordTransferModal
+        isOpen={activeModal === 'transfer'}
+        onClose={() => setActiveModal({
+"name": "fire-world",
+"version": "1.0.0"
+})}
+        onSave={handleSaveTransfer}
+      />
+    </div>
+  );
+};
+,target_file:src/components/InventoryManager.tsx}
